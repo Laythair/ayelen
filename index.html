@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ayelen lernt Deutsch</title>
+<meta name="description" content="Alemán para todos los días, un ratito por vez.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ayelen"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" href="fonts/fredoka-600.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1310">
+<script src="js/mode-switch.js" data-key="ayelen-modo"></script>
+<link rel="stylesheet" href="css/mate.css">
+</head>
+<body>
+<header id="bar">
+  <button id="quit" type="button" data-a="quit" aria-label="Salir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  <div id="brand"></div>
+  <div id="prog" aria-label="Avance"><div><i id="progi"></i></div><span id="progt"></span></div>
+  <button id="lensBtn" type="button" aria-pressed="false" aria-label="Traducir"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.500" fill="none" stroke="currentColor" stroke-width="2.600"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/></svg><span id="lensT">Traducir</span></button>
+</header>
+<main>
+<section class="tab" id="v-inicio"></section>
+<section class="tab" id="v-hoy"></section>
+<section class="tab" id="v-practica"></section>
+<section class="tab" id="v-sos"></section>
+<section class="tab" id="v-trucos"></section>
+<section class="tab" id="v-palabras"></section>
+</main>
+<nav id="nav" aria-label="Secciones">
+  <a href="#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Inicio</a>
+  <a href="#practica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13 7l4 4"/></svg>Práctica</a>
+  <a href="#sos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/><path d="M12 8v3M12 13.200v.1"/></svg>SOS</a>
+  <a href="#trucos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M8.500 15A6.500 6.500 0 1 1 15.500 15c-.6.600-.8 1.500-.8 3H9.300c0-1.500-.2-2.400-.8-3z"/></svg>Trucos</a>
+  <a href="#palabras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/></svg>Palabras</a>
+</nav>
+<div class="pop" id="pop" role="dialog" aria-label="Traducción" hidden></div>
+<p id="toast" role="status" hidden></p>
+<dialog id="dlg"><div id="dlgb"></div><button class="go wide" id="dlgx" type="button">Cerrar</button></dialog>
+<script src="data/lessons.js"></script><script src="data/extra.js"></script><script src="data/more.js"></script><script src="data/tricks.js"></script><script src="data/gloss.js"></script><script src="data/clips.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
