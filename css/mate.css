@@ -161,7 +161,7 @@ body.lens .tw.sel{background:var(--pick);color:light-dark(#fff,#1b1310);text-dec
 .pop .row{margin-top:12px;gap:8px}.pop .row button{min-height:44px;padding:0 13px;border-radius:14px;border:1px solid #7d655a;background:none;color:#f5eeea;font-weight:700;font-size:15px}.pop .row button.on{background:#ffc23d;border-color:#ffc23d;color:#33211a}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 18px;font-weight:700;z-index:40}
 .code{min-height:58px;padding:12px 16px;font:15px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;resize:none}
-input.code{min-height:54px;font-size:18px;text-transform:uppercase}input.code::placeholder{color:var(--mute);opacity:.8}.cod{font-family:var(--hd);font-weight:600;font-size:26px;letter-spacing:.03em;text-align:center;background:var(--pale);border-radius:16px;padding:14px 8px;white-space:nowrap;-webkit-user-select:all;user-select:all}
+.cod{font-family:var(--hd);font-weight:600;font-size:26px;text-align:center;background:var(--pale);border-radius:16px;padding:14px 8px;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
 dialog{border:1px solid var(--line);border-radius:24px;background:var(--bg);color:var(--ink);width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 40px);padding:20px;overflow:auto}dialog::backdrop{background:rgb(20 12 8/.6)}
 dialog .huge{font-family:var(--hd);font-weight:600;font-size:clamp(34px,10vw,54px);line-height:1.15;margin:8px 0 14px;overflow-wrap:break-word}
 #dlgx{display:flex;margin-top:18px}
