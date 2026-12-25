@@ -5,7 +5,7 @@
    - Cada aparato recuerda la última versión que ya juntó («base»). Al sincronizar compara las tres
      (base, la de acá, la de allá) y suma lo que se hizo en cada lado: no gana la última, se juntan las dos.
    - Reglas del servidor: firestore.rules. Sin PROJECT no hay sincronización y el botón no aparece. */
-window.SyncCfg=window.SyncCfg||{project:'',host:'https://firestore.googleapis.com'};
+window.SyncCfg=window.SyncCfg||{project:'ayelen-deutsch',host:'https://firestore.googleapis.com'};
 window.Sync=(app)=>{
 const C=window.SyncCfg,KEY='ayelen-sync-v1',enc=new TextEncoder(),dec=new TextDecoder();
 const on=()=>!!C.project&&!!(window.crypto&&crypto.subtle);
