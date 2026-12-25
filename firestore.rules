@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // One encrypted text per person. Its name comes from the secret code, and nobody can list the names.
+    match /p/{id} {
+      allow get: if true;
+      allow create, update: if id.matches('^[0-9a-f]{40}$')
+        && request.resource.data.keys().hasOnly(['d'])
+        && request.resource.data.d is string
+        && request.resource.data.d.size() < 400000;
+    }
+  }
+}

@@ -20,7 +20,9 @@ const STEPS=['Escena','Truco','Palabras','Ejercicios','En voz alta'],STEPN=[0,1,
 const KEY='ayelen-deutsch-v1';
 const DEF=()=>({start:today(),intro:false,xp:{},total:0,les:{},rev:{},tag:{},words:[],tr:{},slow:false,savedQ:[],say:{},lvl:1,snd:true,oneby:true});
 let S=DEF(),canSave=true;try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(DEF(),JSON.parse(raw))}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}}
+let RAW='',SY=null;   // RAW: lo último que guardó esta pestaña; SY: sincronización (js/sync.js)
+function put(){try{localStorage.setItem(KEY,RAW=JSON.stringify(S))}catch(e){canSave=false}}
+function save(){put();if(SY)SY.touch()}
 save();
 
 /* ---------- ejercicios ---------- */
@@ -136,26 +138,46 @@ function inicio(){const x=S.xp[today()]||0,n=nextL(),l=L[n],d=doneToday(),dn=day
   <div class="g gb"><h2>Tu camino</h2><div class="stack path">${PATH.map(p=>{const c=p.l.filter(i=>(S.les[i]||{}).done).length;return `<details class="box" ${MQ.matches||p.l.includes(n)?'open':''}><summary><span><b>${esc(p.t)}</b><small>${esc(p.s)}</small></span><em>${c} de ${p.l.length}</em></summary>${p.l.map(i=>{const s=S.les[i]||{},cur=i===n;return `<button type="button" class="les ${s.done?'done':'open'} ${cur?'cur':''}" data-a="lsel" data-i="${i}">${mateIcon(s.done?'ok':'ask')}<span><b lang="de">${esc(L[i].t)}</b><small>${esc(L[i].es)}</small></span><em>${s.done?'Hecha':cur?'Sigue':''}</em></button>`}).join('')}</details>`}).join('')}</div>
   <p class="note">Todas están abiertas. El orden es una sugerencia: si hoy necesitás otra, entrá.</p></div>
   <div class="g gc"><h2>Para vos</h2><div class="stack">
-  <details class="box"><summary><span><b>Cómo funciona</b><small>Lecciones, puntos y Traducir</small></span></summary><div class="in how">
+  <details class="box" id="como"><summary><span><b>Cómo funciona</b><small>Lecciones, puntos y Traducir</small></span></summary><div class="in how">
    <p>Esta es tu página para entrenar alemán un ratito por día, con escenas reales de tu vida acá. Layth la armó para vos, pensando en cómo aprendés vos.</p>
    <h3>Cada lección tiene 5 partes</h3><ul><li><b>Escena:</b> la leés en voz alta, como si fueras actriz.</li><li><b>Truco:</b> una sola idea, cortita.</li><li><b>Palabras:</b> las siete que más vas a usar.</li><li><b>Ejercicios:</b> ocho, tipo juego.</li><li><b>En voz alta:</b> decís la frase, la comparás y seguís.</li></ul>
    <h3>Equivocarte acá es gratis</h3><p>Tenés una segunda oportunidad y siempre sumás puntos. Si con ese error te entienden igual, te lo decimos, porque casi siempre te entienden. Y si no la sabés, tocá «No la sé»: no cuenta como error. Lo que te costó vuelve otro día, hasta que te sale solo.</p>
    <h3>Cómo usar Traducir</h3><ul><li>Tocá <b>Traducir</b> (la lupa, arriba a la derecha). El alemán queda subrayado.</li><li>Tocá <b>cualquier palabra</b>: ves qué significa, su artículo y su plural, o cómo se arma el pasado.</li><li>Con <b>+ palabra</b> sumás la de al lado.</li><li>Con <b>Guardar</b> se va a «Palabras» y te la pregunto en la práctica.</li><li>Tocá la lupa otra vez para salir. Mientras está prendida, tocar una respuesta la traduce, no la elige.</li></ul>
    <h3>Los puntos</h3><p>La meta es ${GOAL} por día: una lección, o dos rondas de práctica. Los días practicados solo suman. Si un día no podés, no se pierde nada.</p></div></details>
-  <details class="box"><summary><span><b>Cómo vas por tema</b><small>Lo que más cuesta aparece más seguido</small></span></summary><div class="in">${mastery()}</div></details>
+  ${syncBox()}
+  <details class="box" id="temas"><summary><span><b>Cómo vas por tema</b><small>Lo que más cuesta aparece más seguido</small></span></summary><div class="in">${mastery()}</div></details>
   <details class="box" id="ajustes"><summary><span><b>Ajustes</b><small>Dificultad, voz y colores</small></span></summary><div class="in">
    <div class="set"><b>Dificultad</b><div class="seg" role="group" aria-label="Dificultad">${seg('lvl',0,'Suave')}${seg('lvl',1,'Normal')}${seg('lvl',2,'Desafío')}</div><p class="note">${['Menos opciones por pregunta.','Como viene.','Escribís vos la palabra que falta, con la primera letra de ayuda.'][S.lvl]}</p></div>
    <div class="set"><b>Voz en alemán</b><div class="seg" role="group" aria-label="Voz">${seg('snd',true,'Prendida')}${seg('snd',false,'Apagada')}</div><p class="note">Las voces están hechas por computadora y vienen con la página. No hace falta bajar nada.</p></div>
    <div class="set"><b>Colores</b><mode-switch label="Colores" auto="Automático" light="Claro" dark="Oscuro"></mode-switch></div>
    <div class="set"><b>Copia de tu progreso</b><p class="note">Tu progreso vive en este navegador. Con este código lo recuperás si algo se borra, o lo pasás del teléfono a la computadora. Copialo cada tanto y guardalo en tus notas o en un mensaje.</p><button class="go alt" type="button" data-a="bkcopy">Copiar mi código</button><textarea class="tin code" id="bk" rows="2" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Código de progreso" placeholder="¿Tenés un código? Pegalo acá"></textarea><button class="go alt" type="button" data-a="bkload">Recuperar mi progreso</button><p class="note" id="bkt" role="status"></p></div></div></details></div></div>
-  <footer>${canSave?'Tu progreso se guarda en este aparato, en este navegador.':'Este navegador no deja guardar el progreso: se pierde al cerrar la página.'}</footer></div>`}
+  <footer>${SY&&SY.linked()?'Tu progreso se guarda acá y en tu otro aparato.':canSave?'Tu progreso se guarda en este aparato, en este navegador.':'Este navegador no deja guardar el progreso: se pierde al cerrar la página.'}</footer></div>`}
 /* Copia: el progreso entero como texto. Al recuperar se revisa cada campo, porque el texto viene de afuera. */
 const packS=()=>{const o=Object.assign({},S);delete o.tr;const u=new TextEncoder().encode(JSON.stringify(o));let t='';u.forEach(x=>t+=String.fromCharCode(x));return 'AYE1.'+btoa(t).replace(/=+$/,'')};
-function unpack(t){t=t.replace(/\s+/g,'');if(!t.startsWith('AYE1.'))return null;try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(5)),c=>c.charCodeAt(0)))),n=DEF(),N=v=>Math.max(0,Math.floor(+v)||0),D=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:today(),T=v=>String(v??'').slice(0,400),ob=v=>v&&typeof v==='object'?Object.entries(v):[];
+function unpack(t){t=t.replace(/\s+/g,'');if(!t.startsWith('AYE1.'))return null;try{return clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(5)),c=>c.charCodeAt(0)))))}catch(e){return null}}
+function clean(o){const n=DEF(),N=v=>Math.max(0,Math.floor(+v)||0),D=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:today(),T=v=>String(v??'').slice(0,400),ob=v=>v&&typeof v==='object'?Object.entries(v):[];
   n.start=D(o.start);n.intro=!!o.intro;n.total=N(o.total);n.lvl=Math.min(2,N(o.lvl??1));n.snd=o.snd!==false;n.oneby=o.oneby!==false;n.slow=!!o.slow;if(L[o.cur])n.cur=+o.cur;
-  ob(o.xp).forEach(([k,v])=>{if(D(k)===k)n.xp[k]=N(v)});ob(o.les).forEach(([k,v])=>{if(!L[k]||!v)return;const r={};ob(v.res).forEach(([q,x])=>{if(ITEMS[q])r[q]=Math.min(1,Math.max(0,+x||0))});n.les[k]={step:Math.min(5,N(v.step)),maxs:Math.min(5,N(v.maxs)),j:Math.min(L[k].ex.length,N(v.j)),res:r,bon:{0:1,1:1,2:1},...(v.done?{done:D(v.done)}:{})}});
+  ob(o.xp).forEach(([k,v])=>{if(D(k)===k)n.xp[k]=N(v)});ob(o.les).forEach(([k,v])=>{if(!L[k]||!v)return;const r={};ob(v.res).forEach(([q,x])=>{if(ITEMS[q])r[q]=Math.min(1,Math.max(0,+x||0))});n.les[k]={step:Math.min(5,N(v.step)),maxs:Math.min(5,N(v.maxs)),j:Math.min(L[k].ex.length,N(v.j)),res:r,bon:v.bon&&typeof v.bon==='object'?Object.fromEntries([0,1,2].filter(x=>v.bon[x]).map(x=>[x,1])):{0:1,1:1,2:1},...(v.done?{done:D(v.done)}:{})}});
   ['rev','say'].forEach(f=>ob(o[f]).forEach(([k,v])=>{if(v&&(f==='say'?/^D\d+-\d+$/.test(k):ITEMS[k]))n[f][k]={b:Math.min(BOX.length-1,N(v.b)),due:D(v.due)}}));ob(o.tag).forEach(([k,v])=>{if(TAGS[k]&&v)n.tag[k]={r:Math.max(0,+v.r||0),w:Math.max(0,+v.w||0)}});
-  (Array.isArray(o.words)?o.words:[]).slice(0,2000).forEach(w=>{if(w&&w.k)n.words.push({k:T(w.k),w:T(w.w),es:T(w.es),note:T(w.note),ctx:T(w.ctx),b:Math.min(BOX.length-1,N(w.b)),due:D(w.due)})});n.savedQ=(Array.isArray(o.savedQ)?o.savedQ:[]).filter(k=>ITEMS[k]);return n}catch(e){return null}}
+  (Array.isArray(o.words)?o.words:[]).slice(0,2000).forEach(w=>{if(w&&w.k)n.words.push({k:T(w.k),w:T(w.w),es:T(w.es),note:T(w.note),ctx:T(w.ctx),b:Math.min(BOX.length-1,N(w.b)),due:D(w.due)})});n.savedQ=[...new Set(Array.isArray(o.savedQ)?o.savedQ:[])].filter(k=>ITEMS[k]);return n}
+
+/* ---------- teléfono y computadora: el mismo progreso ---------- */
+/* Llegó algo del otro aparato. Si está en medio de una respuesta, su lección queda como la tiene en pantalla. */
+function fromSync(N){const h=location.hash.slice(1),old=S,st=RUN.les&&RUN.les.st,live=h==='hoy'&&selL!=null&&(SCN||sshow||MOTQ.les||(st&&(st.tries||st.done||(st.built||[]).length))||($('tin')&&$('tin').value));
+  const a=JSON.stringify(S.les[selL]);if(live&&S.les[selL])N.les[selL]=S.les[selL];S=Object.assign(DEF(),N,{snd:old.snd,oneby:old.oneby,slow:old.slow,tr:old.tr||{}});put();
+  if(h==='hoy'){if(!live&&selL!=null&&JSON.stringify(S.les[selL])!==a){RUN.les=null;sj=0;lesson()}}
+  else if(h==='palabras'){if(!TW)palabras()}else if(V('inicio').classList.contains('on')&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))again()}
+/* dibujar el inicio de nuevo sin cerrar lo que estaba abierto */
+function again(){const o=['ajustes','sinc','como','temas'].filter(i=>$(i)&&$(i).open),y=scrollY;inicio();o.forEach(i=>$(i).open=true);scrollTo(0,y)}
+if(window.Sync)SY=Sync({get:()=>S,set:fromSync,clean,status:()=>syncT(),fresh(){try{const r=localStorage.getItem(KEY);if(r&&r!==RAW){RAW=r;S=Object.assign(DEF(),JSON.parse(r))}}catch(e){}}});
+const syncS=()=>!SY.linked()?'El mismo progreso en los dos':{ok:'Sincronizados',off:'Sin internet. Se sincroniza solo cuando vuelva.',err:'No se pudo sincronizar. Prueba solo en un rato.'}[SY.state()]||'Sincronizando…';
+function syncT(){if($('sys'))$('sys').textContent=syncS()}
+const syncBox=()=>!SY||!SY.on()?'':`<details class="box" id="sinc"><summary><span><b>Teléfono y computadora</b><small id="sys" role="status">${syncS()}</small></span></summary><div class="in"><div class="set">${SY.linked()?`<p>Este es tu código. En el otro aparato, abrí la app, entrá en «Teléfono y computadora» y escribilo ahí. Una sola vez.</p><p class="cod" id="cod">${SY.code()}</p><button class="go alt" type="button" data-a="sycopy">Copiar el código</button><p class="note" id="syt" role="status">Guardalo también en tus notas: si algo se borra, con él vuelve tu progreso. Es como una llave, no lo compartas.</p><button class="lnk" style="justify-self:start" type="button" data-a="syoff">Dejar de sincronizar en este aparato</button>`
+  :`<p>Empezás en el teléfono y seguís en la computadora justo donde quedaste.</p><button class="go alt" type="button" data-a="synew">Crear mi código</button><p class="note">¿Ya lo creaste en el otro aparato? Escribilo acá:</p><input class="tin code" id="syc" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="20" aria-label="Código del otro aparato" placeholder="ABCD-EFGH-JKLM"><button class="go alt" type="button" data-a="syjoin">Unir este aparato</button><p class="note" id="syt" role="status">Tu progreso viaja cifrado: sin el código nadie lo puede leer.</p>`}</div></div></details>`;
+const SYE={mal:'El código tiene 12 letras y números. Fijate si falta alguno.',no:'Ese código no existe. Fijate si está bien escrito.',off:'No hay internet. Probá de nuevo en un rato.',err:'No se pudo. Probá de nuevo en un rato.'};
+async function syncGo(b,what){if(b.disabled)return;b.disabled=true;$('syt').textContent='Un segundo…';if(document.activeElement)document.activeElement.blur();const r=what==='new'?(await SY.create()?'ok':navigator.onLine===false?'off':'err'):await SY.join($('syc').value);b.disabled=false;
+  if(r!=='ok'){if($('syt'))$('syt').textContent=SYE[r];return}if($('sinc')){again();$('sinc').open=true}toast(what==='new'?'Listo. Ahora poné el código en el otro aparato.':'Listo, los dos aparatos quedaron unidos.')}
+
 function mastery(){return Object.entries(TAGS).filter(([t])=>!/^(so|oi)$/.test(t)||snd()).map(([t,n])=>{const s=S.tag[t]||{r:0,w:0},tot=s.r+s.w,pc=tot?Math.round(s.r/tot*100):0;return `<div class="mrow"><span>${esc(n)}</span><div class="pb"><i style="width:${pc}%"></i></div><em>${tot?pc+'%':'–'}</em></div>`}).join('')}
 
 /* ---------- motor de ejercicios ---------- */
@@ -317,6 +339,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='quit'){hush();if(location.hash==='#practica'&&PP>=PQ.length)PQ=[];go('inicio')}
   else if(a==='noico'){try{localStorage.setItem(ICO,'1')}catch{}b.closest('.tip-ic').remove()}
   else if(a==='set'){const v=b.dataset.v;S[b.dataset.k]=b.dataset.k==='snd'?v==='true':+v;save();const y=scrollY;inicio();$('ajustes').open=true;scrollTo(0,y)}
+  else if(a==='synew')syncGo(b,'new');else if(a==='syjoin')syncGo(b,'join');
+  else if(a==='sycopy'){const pickIt=()=>{getSelection().selectAllChildren($('cod'));$('syt').textContent='Mantené apretado el código y copialo.'};navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(SY.code()).then(()=>$('syt').textContent='Copiado. Pegalo en el otro aparato y guardalo en tus notas.',pickIt):pickIt()}
+  else if(a==='syoff'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sí, dejar de sincronizar acá';$('syt').textContent='Tu progreso queda en este aparato. Anotá el código si querés volver a unirlo.';return}SY.leave();again()}
   else if(a==='bkcopy'){const t=packS(),x=$('bk'),ok=()=>$('bkt').textContent='Copiado. Pegalo en tus notas o en un mensaje para vos.',old=()=>{x.value=t;x.focus();x.select();let y=false;try{y=document.execCommand('copy')}catch(e){}if(y)ok();else $('bkt').textContent='Acá está tu código: mantené apretado, seleccioná todo y copialo.'};navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(ok,old):old()}
   else if(a==='bkload'){const n=unpack($('bk').value);if(!n){$('bkt').textContent='Ese código no está completo. Tiene que empezar con AYE1.';b.textContent='Recuperar mi progreso';return}
     if((S.total||0)>0&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Sí, reemplazar lo de acá';$('bkt').textContent=`El código tiene ${n.total} puntos. Acá tenés ${S.total}. ¿Lo cambio?`;return}
@@ -360,7 +385,8 @@ function route(){let h=location.hash.slice(1);if(!TABS.includes(h))h='inicio';tw
   if(h==='practica'&&PQ.length&&PP>=PQ.length)PQ=[];
   ({inicio,hoy:lesson,practica:prac,sos,trucos,palabras})[h]()}
 window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue&&e.newValue!==RAW){RAW=e.newValue;S=Object.assign(DEF(),JSON.parse(RAW));if(V('inicio').classList.contains('on'))again()}});   // otra pestaña guardó
 MQ.addEventListener('change',()=>{if(V('inicio').classList.contains('on'))inicio();else if(V('trucos').classList.contains('on')){hush();trucos()}});   // girar el iPad o agrandar la ventana
 $('brand').innerHTML='<img src="icons/logo.svg" alt=""><span lang="de">Ayelen lernt Deutsch</span>';
-if(!L.length)V('inicio').innerHTML='<div class="page"><h1>No se pudieron cargar las lecciones</h1><p>Cerrá la página y abrila de nuevo.</p></div>',V('inicio').classList.add('on');else route();
+if(!L.length)V('inicio').innerHTML='<div class="page"><h1>No se pudieron cargar las lecciones</h1><p>Cerrá la página y abrila de nuevo.</p></div>',V('inicio').classList.add('on');else{route();if(SY&&SY.linked())SY.sync(true)}
 }
